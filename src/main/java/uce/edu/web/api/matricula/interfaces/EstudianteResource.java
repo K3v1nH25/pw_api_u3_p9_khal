@@ -21,48 +21,52 @@ public class EstudianteResource {
     private EstudianteService estudianteService;
 
     @GET
-    @Path("/todos")
+    @Path("")
     public List<Estudiante> listarTodos() {
+        System.out.println("Listar todos los estudiantes");
         return this.estudianteService.listarTodos();
 
     }
+     @GET
+    @Path("/provincia/genero")
+    public List<Estudiante> buscarPorProvincia(@QueryParam("provincia") String provincia,
+            @QueryParam("genero") String genero) {
+                System.out.println("Listar por provincia y genero");
+        return this.estudianteService.buscarPorProvincia(provincia, genero);
+    }
 
     @GET
-    @Path("/consultarPorId/{id}")
-    public Estudiante consultarPorId(@PathParam("id") Integer iden){
+    @Path("/{id}")
+    public Estudiante consultarPorId(@PathParam("id") Integer iden) {
         return this.estudianteService.consultarPorId(iden);
     }
 
     @POST
-    @Path("/crear")
-    public void guardar(Estudiante estudiante){
+    @Path("")
+    public void guardar(Estudiante estudiante) {
         this.estudianteService.crear(estudiante);
     }
 
     @PUT
-    @Path("/actualizar/{id}")
-    public void actualizar(@PathParam("id") Integer id, Estudiante estudiante){
+    @Path("/{id}")
+    public void actualizar(@PathParam("id") Integer id, Estudiante estudiante) {
         this.estudianteService.actualizar(id, estudiante);
 
     }
 
     @PATCH
-    @Path("/actualizarParcial/{id}")
-    public void actualizarParcial(@PathParam("id") Integer id, Estudiante estudiante){
+    @Path("/{id}")
+    public void actualizarParcial(@PathParam("id") Integer id, Estudiante estudiante) {
         this.estudianteService.actualizarParcial(id, estudiante);
 
     }
 
     @DELETE
-    @Path("/borrar/{id}")
-    public void borrar(@PathParam("id") Integer id){
+    @Path("/{id}")
+    public void borrar(@PathParam("id") Integer id) {
         this.estudianteService.eliminar(id);
     }
 
-    @GET
-    @Path("/buscarPorProvincia")
-    public List<Estudiante> buscarPorProvincia(@QueryParam("provincia") String provincia, @QueryParam("genero") String genero) {
-        return this.estudianteService.buscarPorProvincia(provincia, genero);
-    }
+   
 
 }
