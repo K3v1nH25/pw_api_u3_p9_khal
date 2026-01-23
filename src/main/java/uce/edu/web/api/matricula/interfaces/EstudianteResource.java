@@ -11,6 +11,7 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Response;
 import uce.edu.web.api.matricula.application.EstudianteService;
 import uce.edu.web.api.matricula.domain.Estudiante;
 
@@ -27,11 +28,12 @@ public class EstudianteResource {
         return this.estudianteService.listarTodos();
 
     }
-     @GET
+
+    @GET
     @Path("/provincia/genero")
     public List<Estudiante> buscarPorProvincia(@QueryParam("provincia") String provincia,
             @QueryParam("genero") String genero) {
-                System.out.println("Listar por provincia y genero");
+        System.out.println("Listar por provincia y genero");
         return this.estudianteService.buscarPorProvincia(provincia, genero);
     }
 
@@ -43,8 +45,9 @@ public class EstudianteResource {
 
     @POST
     @Path("")
-    public void guardar(Estudiante estudiante) {
+    public Response guardar(Estudiante estudiante) {
         this.estudianteService.crear(estudiante);
+        return Response.status(Response.Status.CREATED).entity(estudiante).build();
     }
 
     @PUT
@@ -66,7 +69,5 @@ public class EstudianteResource {
     public void borrar(@PathParam("id") Integer id) {
         this.estudianteService.eliminar(id);
     }
-
-   
 
 }

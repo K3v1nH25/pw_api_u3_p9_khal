@@ -37,7 +37,7 @@ public class MateriaResource {
     public void guardar(Materia materia) {
         this.materiaService.crear(materia);
     }
-
+    
     @PUT
     @Path("/{id}")
     public void actualizar(@PathParam("id") Integer id, Materia materia) {
