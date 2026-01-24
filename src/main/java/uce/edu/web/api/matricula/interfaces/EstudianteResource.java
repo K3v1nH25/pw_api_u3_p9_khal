@@ -3,6 +3,7 @@ package uce.edu.web.api.matricula.interfaces;
 import java.util.List;
 
 import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.GET;
@@ -15,18 +16,22 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import uce.edu.web.api.matricula.application.EstudianteService;
-import uce.edu.web.api.matricula.domain.Estudiante;
+import uce.edu.web.api.matricula.application.HijoService;
+import uce.edu.web.api.matricula.application.representation.EstudianteRepresentation;
+import uce.edu.web.api.matricula.domain.Hijo;
 
 @Path("/estudiantes")
 public class EstudianteResource {
 
     @Inject
     private EstudianteService estudianteService;
+    @Inject
+    private HijoService hijoService;
 
     @GET
     @Path("")
     @Produces(MediaType.APPLICATION_JSON)
-    public List<Estudiante> listarTodos() {
+    public List<EstudianteRepresentation> listarTodos() {
         System.out.println("Listar todos los estudiantes");
         return this.estudianteService.listarTodos();
 
@@ -34,7 +39,8 @@ public class EstudianteResource {
 
     @GET
     @Path("/provincia/genero")
-    public List<Estudiante> buscarPorProvincia(@QueryParam("provincia") String provincia,
+    @Produces(MediaType.APPLICATION_JSON)
+    public List<EstudianteRepresentation> buscarPorProvincia(@QueryParam("provincia") String provincia,
             @QueryParam("genero") String genero) {
         System.out.println("Listar por provincia y genero");
         return this.estudianteService.buscarPorProvincia(provincia, genero);
@@ -42,14 +48,16 @@ public class EstudianteResource {
 
     @GET
     @Path("/{id}")
-    @Produces(MediaType.APPLICATION_XML)
-    public Estudiante consultarPorId(@PathParam("id") Integer iden) {
+    @Produces(MediaType.APPLICATION_JSON)
+    public EstudianteRepresentation consultarPorId(@PathParam("id") Integer iden) {
         return this.estudianteService.consultarPorId(iden);
     }
 
     @POST
     @Path("")
-    public Response guardar(Estudiante estudiante) {
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response guardar(EstudianteRepresentation estudiante) {
         this.estudianteService.crear(estudiante);
         //Estan todos los codigos reservados "Response.status(Response.Status."
         return Response.status(Response.Status.CREATED).entity(estudiante).build();
@@ -57,14 +65,17 @@ public class EstudianteResource {
 
     @PUT
     @Path("/{id}")
-    public Response actualizar(@PathParam("id") Integer id, Estudiante estudiante) {
+    @Produces(MediaType.APPLICATION_JSON)
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response actualizar(@PathParam("id") Integer id, EstudianteRepresentation estudiante) {
         this.estudianteService.actualizar(id, estudiante);
         return Response.status(209).entity(estudiante).build();
     }
 
     @PATCH
     @Path("/{id}")
-    public void actualizarParcial(@PathParam("id") Integer id, Estudiante estudiante) {
+    @Consumes(MediaType.APPLICATION_JSON)
+    public void actualizarParcial(@PathParam("id") Integer id, EstudianteRepresentation estudiante) {
         this.estudianteService.actualizarParcial(id, estudiante);
 
     }
@@ -73,6 +84,14 @@ public class EstudianteResource {
     @Path("/{id}")
     public void borrar(@PathParam("id") Integer id) {
         this.estudianteService.eliminar(id);
+    }
+
+    @GET
+    @Path("/{id}/hijos")
+    @Produces(MediaType.APPLICATION_JSON)
+    public List<Hijo> buscarPorIdEstudiante(@PathParam("id") Integer id){
+        return this.hijoService.buscarPorIdEstudiante(id);
+
     }
 
 }

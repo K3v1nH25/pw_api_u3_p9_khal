@@ -1,11 +1,12 @@
 package uce.edu.web.api.matricula.application;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.persistence.criteria.CriteriaBuilder.In;
 import jakarta.transaction.Transactional;
+import uce.edu.web.api.matricula.application.representation.EstudianteRepresentation;
 import uce.edu.web.api.matricula.domain.Estudiante;
 import uce.edu.web.api.matricula.infraestructure.EstudianteRepository;
 
@@ -15,40 +16,43 @@ public class EstudianteService {
     @Inject
     private EstudianteRepository estudianteRepository;
 
-    public List<Estudiante> listarTodos() {
-        return this.estudianteRepository.listAll();
-
+    public List<EstudianteRepresentation> listarTodos() {
+        List<EstudianteRepresentation> list=new ArrayList<>();
+        for (Estudiante estudiante : this.estudianteRepository.listAll()) {
+            list.add(this.mapperToEr(estudiante));
+        }
+        return list;
     }
 
-    public Estudiante consultarPorId(Integer id) {
-        return this.estudianteRepository.findById(id.longValue());
+    public EstudianteRepresentation consultarPorId(Integer id) {
+        return this.mapperToEr(this.estudianteRepository.findById(id.longValue()));
     }
 
     @Transactional
-    public void crear(Estudiante estudiante) {
-        this.estudianteRepository.persist(estudiante);
+    public void crear(EstudianteRepresentation estudiante) {
+        this.estudianteRepository.persist(this.mapperToEstudiante(estudiante));
     }
 
     @Transactional
-    public void actualizar(Integer id, Estudiante estudiante) {
-        Estudiante estu = this.consultarPorId(id);
-        estu.setApellido(estudiante.getApellido());
-        estu.setNombre(estudiante.getNombre());
-        estu.setFechaNacimiento(estudiante.getFechaNacimiento());
+    public void actualizar(Integer id, EstudianteRepresentation estudiante) {
+        Estudiante estu = this.estudianteRepository.findById(id.longValue());
+        estu.setApellido(estudiante.apellido);
+        estu.setNombre(estudiante.nombre);
+        estu.setFechaNacimiento(estudiante.fechaNacimiento);
         // Se actualiza por el dirty checking
     }
 
     @Transactional
-    public void actualizarParcial(Integer id, Estudiante estudiante) {
-        Estudiante estu = this.consultarPorId(id);
-        if (estudiante.getNombre() != null) {
-            estu.setNombre(estudiante.getNombre());
+    public void actualizarParcial(Integer id, EstudianteRepresentation estudiante) {
+        Estudiante estu = this.estudianteRepository.findById(id.longValue());
+        if (estudiante.nombre != null) {
+            estu.setNombre(estudiante.nombre);
         }
-        if (estudiante.getApellido() != null) {
-            estu.setApellido(estudiante.getApellido());
+        if (estudiante.apellido != null) {
+            estu.setApellido(estudiante.apellido);
         }
-        if (estudiante.getFechaNacimiento() != null) {
-            estu.setFechaNacimiento(estudiante.getFechaNacimiento());
+        if (estudiante.fechaNacimiento != null) {
+            estu.setFechaNacimiento(estudiante.fechaNacimiento);
         }
         // Se actualiza por el dirty checking
 
@@ -59,9 +63,35 @@ public class EstudianteService {
         this.estudianteRepository.deleteById(id.longValue());
     }
 
-    public List<Estudiante> buscarPorProvincia(String provincia, String genero) {
+    public List<EstudianteRepresentation> buscarPorProvincia(String provincia, String genero) {
         //return this.estudianteRepository.find("provincia", provincia).list();
-        return this.estudianteRepository.find("provincia = ?1 and genero = ?2", provincia, genero).list();
+        List<EstudianteRepresentation> list=new ArrayList<>();
+        for (Estudiante estudiante : this.estudianteRepository.find("provincia = ?1 and genero = ?2", provincia, genero).list()) {
+            list.add(this.mapperToEr(estudiante));
+        }
+        return list;
+    }
+
+    private EstudianteRepresentation mapperToEr(Estudiante est){
+        EstudianteRepresentation estRep = new EstudianteRepresentation();
+        estRep.id = est.getId();
+        estRep.nombre = est.getNombre();
+        estRep.apellido = est.getApellido();
+        estRep.fechaNacimiento = est.getFechaNacimiento();
+        estRep.provincia = est.getProvincia();
+        estRep.genero = est.getGenero();
+        return estRep;
+    }
+
+    private Estudiante mapperToEstudiante(EstudianteRepresentation est) {
+        Estudiante estU = new Estudiante();
+        estU.setId(est.id);
+        estU.setNombre(est.nombre);
+        estU.setApellido(est.apellido);
+        estU.setFechaNacimiento(est.fechaNacimiento);
+        estU.setGenero(est.genero);
+        estU.setProvincia(est.provincia);
+        return estU;
     }
 
 }
