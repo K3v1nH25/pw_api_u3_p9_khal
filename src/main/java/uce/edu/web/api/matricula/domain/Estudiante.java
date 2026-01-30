@@ -3,7 +3,6 @@ package uce.edu.web.api.matricula.domain;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import io.quarkus.Generated;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -15,7 +14,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.xml.bind.annotation.XmlRootElement;
-import net.bytebuddy.dynamic.TypeResolutionStrategy.Lazy;
+
 
 @XmlRootElement
 @Entity
